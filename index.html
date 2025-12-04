@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Web de Sustentabilidad UTC</title>
+    <style>
+
+        :root { 
+            --color-primario: #00B094;
+            --color-fondo: #121212;
+            --color-tarjeta: #1E1E1E;
+            --color-texto-ppal: #F0F0F0;
+            --color-texto-sec: #B0B0B0;
+            --color-acento: #FFD700;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--color-fondo); 
+            color: var(--color-texto-ppal);
+            margin: 0; 
+            line-height: 1.8;
+            overflow-x: hidden; 
+            scroll-behavior: smooth;
+        }
+
+        h1, h2, h3 { color: var(--color-primario); margin-top: 0; }
+        
+        .header-institucional {
+            background-color: rgba(30, 30, 30, 0.95);
+            padding: 15px 40px;
+            border-bottom: 3px solid var(--color-primario);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky; top: 0; z-index: 1000;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        .marca-utc { display: flex; align-items: center; gap: 15px; }
+        
+        .logo-img { 
+            height: 50px; width: auto; border-radius: 4px; 
+
+        }
+
+        .titulo-sistema { display: flex; flex-direction: column; }
+        .titulo-uni { font-weight: bold; font-size: 1.1rem; color: white; }
+        .titulo-pro { font-size: 0.85rem; color: var(--color-primario); letter-spacing: 1px; text-transform: uppercase;}
+
+        .btn-acceso {
+            border: 2px solid var(--color-primario);
+            color: var(--color-primario);
+            padding: 8px 25px;
+            text-decoration: none; font-weight: bold; border-radius: 50px;
+            transition: 0.3s;
+            text-transform: uppercase; font-size: 0.85rem; cursor: pointer;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .btn-acceso:hover { background: var(--color-primario); color: #000; box-shadow: 0 0 20px rgba(0, 176, 148, 0.5); }
+
+        .hero {
+            padding: 120px 20px;
+            text-align: center;
+            background: radial-gradient(circle at center, #252525 0%, #121212 100%);
+            border-bottom: 1px solid #333;
+        }
+        .hero h1 { font-size: 3.5rem; margin-bottom: 15px; color: white; letter-spacing: -1px; }
+        .hero p { font-size: 1.2rem; color: var(--color-texto-sec); max-width: 800px; margin: 0 auto; }
+
+        .main-container { max-width: 1000px; margin: 0 auto; padding: 50px 20px; }
+        
+        .seccion-info { margin-bottom: 80px; }
+        .seccion-info p { margin-bottom: 20px; font-size: 1.05rem; text-align: justify;}
+
+        .dato-deslizante {
+            background: linear-gradient(135deg, #1E1E1E 0%, #252525 100%);
+            border-left: 5px solid var(--color-acento);
+            padding: 30px;
+            margin: 60px 0;
+            border-radius: 0 10px 10px 0;
+            box-shadow: 10px 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+            opacity: 0;
+            transform: translateX(100px); 
+            transition: all 0.8s ease-out;
+        }
+        .dato-deslizante.visible { opacity: 1; transform: translateX(0); }
+        .dato-deslizante h4 { color: var(--color-acento); margin: 0 0 10px 0; text-transform: uppercase; font-size: 0.9rem;}
+        .dato-deslizante p { margin: 0; color: white; font-weight: 500; font-size: 1.2rem; }
+        .icono-flotante { position: absolute; right: 20px; top: -25px; font-size: 3rem; background: #121212; border-radius: 50%; padding: 5px; border: 1px solid #333;}
+
+        .contenedor-ficha-reveal {
+            margin: 80px auto; max-width: 600px; 
+            opacity: 0; transform: translateY(50px); transition: all 0.8s ease-out;
+        }
+        .contenedor-ficha-reveal.visible { opacity: 1; transform: translateY(0); }
+
+        .ficha-flip {
+            background-color: transparent; height: 250px; perspective: 1000px; cursor: pointer;
+        }
+        .ficha-inner {
+            position: relative; width: 100%; height: 100%; text-align: center;
+            transition: transform 0.8s; transform-style: preserve-3d;
+        }
+        .ficha-flip.volteada .ficha-inner { transform: rotateY(180deg); }
+
+        .cara {
+            position: absolute; width: 100%; height: 100%;
+            -webkit-backface-visibility: hidden; 
+            backface-visibility: hidden;
+            border-radius: 12px; padding: 30px; box-sizing: border-box;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            border: 1px solid #444; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            will-change: transform;
+        }
+
+        .cara-frente { 
+            background: linear-gradient(135deg, #1E1E1E 0%, #252525 100%); 
+            color: white; 
+            border-left: 5px solid var(--color-acento); 
+            z-index: 2; 
+            transform: rotateY(0deg);
+        }
+        .cara-frente:hover { background-color: #2a2a2a; }
+        
+        .cara-atras {
+            background-color: var(--color-primario);
+            color: #000;
+            transform: rotateY(180deg);
+            z-index: 1;
+        }
+
+        .icono-ficha { font-size: 3rem; margin-bottom: 15px; }
+        .texto-click { margin-top: 20px; font-size: 0.8rem; color: #888; text-transform: uppercase; letter-spacing: 2px; font-weight: bold;}
+
+        .grid-ods { 
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 30px;
+        }
+        .ods-card { 
+            background: #222; border-radius: 8px; border: 1px solid #333; overflow: hidden;
+            transition: all 0.3s ease; cursor: pointer; position: relative;
+        }
+        .ods-card:hover { border-color: var(--color-primario); background: #262626; }
+        
+        .ods-header { padding: 25px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+        .ods-numero { font-size: 2rem; font-weight: 800; color: white; display: block; margin-bottom: 5px; }
+        .ods-titulo { color: var(--color-texto-sec); font-size: 0.9rem; font-weight: 600; text-transform: uppercase;}
+        .ods-flecha { margin-top: 10px; color: var(--color-primario); font-size: 1.2rem; transition: transform 0.3s; }
+        
+        .ods-detalle {
+            max-height: 0; opacity: 0; overflow: hidden; background-color: #1a1a1a;
+            border-top: 1px solid #333; transition: all 0.5s ease; padding: 0 25px;
+        }
+        .ods-card.abierto .ods-detalle { max-height: 300px; opacity: 1; padding: 25px; }
+        .ods-card.abierto .ods-flecha { transform: rotate(180deg); }
+        .ods-card.abierto { border-color: var(--color-primario); box-shadow: 0 0 15px rgba(0, 176, 148, 0.1); }
+
+        .ods-link {
+            display: inline-block; margin-top: 15px; color: var(--color-primario);
+            text-decoration: none; font-weight: bold; font-size: 0.9rem;
+            border-bottom: 1px solid transparent; transition: border 0.3s;
+        }
+        .ods-link:hover { border-bottom-color: var(--color-primario); color: white; }
+
+        .cta-colaboracion {
+            background: linear-gradient(to right, #1E1E1E, #252525);
+            border: 2px solid var(--color-primario);
+            border-radius: 15px;
+            padding: 50px;
+            text-align: center;
+            margin: 80px 0;
+            box-shadow: 0 0 30px rgba(0, 176, 148, 0.1);
+        }
+        .cta-titulo { font-size: 2rem; color: white; margin-bottom: 15px; }
+        .cta-texto { font-size: 1.1rem; color: #ccc; max-width: 700px; margin: 0 auto 30px auto; }
+        
+        .btn-grande {
+            background-color: var(--color-primario); color: #121212;
+            padding: 15px 40px; text-decoration: none; font-weight: 800; font-size: 1.1rem;
+            border-radius: 50px; display: inline-block;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .btn-grande:hover { transform: scale(1.05); box-shadow: 0 0 25px rgba(0, 176, 148, 0.6); }
+
+        .noticia {
+            background-color: var(--color-tarjeta);
+            border-radius: 8px; margin-bottom: 80px; overflow: hidden; border: 1px solid #333;
+        }
+        .noticia-header { padding: 30px; background: rgba(255,255,255,0.03); border-bottom: 1px solid #333; }
+        .noticia-cuerpo { padding: 30px; color: var(--color-texto-sec); font-size: 1.05rem; text-align: justify; }
+        
+        .galeria { display: grid; gap: 15px; padding: 0 30px 30px 30px; }
+        .galeria img { 
+            width: 100%; height: 350px; object-fit: cover; 
+            border-radius: 6px; border: 1px solid #444; transition: transform 0.3s;
+        }
+        .galeria img:hover { transform: scale(1.01); border-color: var(--color-primario); }
+        
+        .grid-1 { grid-template-columns: 1fr; } .grid-1 img { height: 450px; }
+        .grid-2 { grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); }
+        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+
+        footer { text-align: center; padding: 50px; color: #666; font-size: 0.9rem; border-top: 1px solid #333; }
+    </style>
+</head>
+<body>
+
+    <header class="header-institucional">
+        <div class="marca-utc">
+            <img src="Logo-Universidad-Tecnologica-de-Culiacan.png" alt="Logo UTC" class="logo-img">
+            
+            <div class="titulo-sistema">
+                <span class="titulo-uni">Universidad Tecnológica de Culiacán</span>
+            </div>
+        </div>
+        <a href="profesores.html" class="btn-acceso">Directorio y Colaboración</a>
+    </header>
+
+    <div class="hero">
+        <h1>Compromiso con el Futuro</h1>
+        <p>Gestión académica responsable, ética ambiental y divulgación científica universitaria.</p>
+    </div>
+
+    <div class="main-container">
+
+        <section class="seccion-info">
+            <h2>¿Qué es la Sustentabilidad?</h2>
+            <p>A menudo se simplifica el concepto de sustentabilidad limitándolo a acciones puntuales como el reciclaje o la reforestación. Sin embargo, en el ámbito académico e institucional, la sustentabilidad se define como la capacidad integral de satisfacer las necesidades de la generación actual sin comprometer los recursos y posibilidades de las futuras generaciones para satisfacer sus propias necesidades.</p>
+            <p>Este paradigma se sostiene sobre tres pilares fundamentales que deben interactuar en equilibrio:</p>
+            <ul>
+                <li><strong>Protección Ambiental:</strong> La administración responsable de los recursos naturales y la minimización del impacto ecológico.</li>
+                <li><strong>Desarrollo Social:</strong> La garantía de equidad, educación, salud y bienestar para toda la comunidad universitaria y local.</li>
+                <li><strong>Crecimiento Económico:</strong> La generación de valor y riqueza mediante modelos que no degraden el capital natural.</li>
+            </ul>
+        </section>
+
+        <div class="contenedor-ficha-reveal">
+            <div class="ficha-flip" onclick="girar(this)">
+                <div class="ficha-inner">
+                    <div class="cara cara-frente">
+                        <div class="icono-ficha">🚰</div>
+                        <h3>El costo de una gota</h3>
+                        <p>¿Tienes idea de cuánta agua se desperdicia por un grifo mal cerrado?</p>
+                        <span class="texto-click">Clic para descubrir el dato</span>
+                    </div>
+                    <div class="cara cara-atras">
+                        <h3>11,000 Litros Anuales</h3>
+                        <p>11,000 Litros Anuales. 
+                            Esta cantidad es suficiente para llenar una piscina pequeña. El mantenimiento preventivo en las instalaciones es una prioridad para la conservación.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <section class="seccion-info">
+            <h2>Infraestructura Verde y ODS</h2>
+            <p>Nuestra institución ha trascendido el discurso teórico para implementar acciones concretas. Actualmente, el campus opera con sistemas de infraestructura diseñados para minimizar nuestra huella ecológica, alineados estrictamente a la Agenda 2030 de las Naciones Unidas.</p>
+            <p>Haga clic en los objetivos a continuación para conocer las acciones específicas:</p>
+            
+            <div class="grid-ods">
+                
+                <div class="ods-card" onclick="toggleODS(this)">
+                    <div class="ods-header">
+                        <span class="ods-numero">ODS 7</span>
+                        <span class="ods-titulo">Energía Asequible</span>
+                        <div class="ods-flecha">▼</div>
+                    </div>
+                    <div class="ods-detalle">
+                        <p style="font-size: 0.95rem; margin-bottom: 10px;">Implementación de celdas fotovoltaicas en edificios académicos para reducir el consumo eléctrico de la red pública.</p>
+                        <a href="#" class="ods-link">🔗 Proyecto Solar UTC</a>
+                    </div>
+                </div>
+
+                <div class="ods-card" onclick="toggleODS(this)">
+                    <div class="ods-header">
+                        <span class="ods-numero">ODS 11</span>
+                        <span class="ods-titulo">Ciudades Sostenibles</span>
+                        <div class="ods-flecha">▼</div>
+                    </div>
+                    <div class="ods-detalle">
+                        <p style="font-size: 0.95rem; margin-bottom: 10px;">Gestión de residuos sólidos urbanos y creación de espacios verdes dentro del campus universitario.</p>
+                        <a href="#" class="ods-link">🔗 Conocer Plan de Manejo</a>
+                    </div>
+                </div>
+
+                <div class="ods-card" onclick="toggleODS(this)">
+                    <div class="ods-header">
+                        <span class="ods-numero">ODS 12</span>
+                        <span class="ods-titulo">Producción Responsable</span>
+                        <div class="ods-flecha">▼</div>
+                    </div>
+                    <div class="ods-detalle">
+                        <p style="font-size: 0.95rem; margin-bottom: 10px;">Operación del <strong>Centro de Acopio Universitario</strong> para el reciclaje de materiales (PET, cartón, aluminio), asegurando que los residuos tengan una segunda vida.</p>
+                        <a href="#" class="ods-link">🔗 Ver Reglamento de Acopio</a>
+                    </div>
+                </div>
+
+                <div class="ods-card" onclick="toggleODS(this)">
+                    <div class="ods-header">
+                        <span class="ods-numero">ODS 13</span>
+                        <span class="ods-titulo">Acción por el Clima</span>
+                        <div class="ods-flecha">▼</div>
+                    </div>
+                    <div class="ods-detalle">
+                        <p style="font-size: 0.95rem; margin-bottom: 10px;">Educación ambiental transversal y monitoreo de la huella de carbono institucional.</p>
+                        <a href="#" class="ods-link">🔗 Acciones Climáticas UTC</a>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <div class="contenedor-ficha-reveal">
+            <div class="ficha-flip" onclick="girar(this)">
+                <div class="ficha-inner">
+                    <div class="cara cara-frente">
+                        <div class="icono-ficha">⚡</div>
+                        <h3>Consumo Fantasma</h3>
+                        <p>¿Los equipos electrónicos consumen electricidad al estar apagados?</p>
+                        <span class="texto-click">Clic para descubrir el dato</span>
+                    </div>
+                    <div class="cara cara-atras">
+                        <h3>Sí, hasta el 10%</h3>
+                        <p>Sí, hasta el 10%.
+                            Conocido como "consumo vampiro", los cargadores y pantallas en modo de espera representan una parte significativa de la facturación eléctrica mensual.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <section class="cta-colaboracion">
+            <h2 class="cta-titulo">Red de Colaboración Científica</h2>
+            <p class="cta-texto">
+                ¿Tienes una idea de proyecto innovador? ¿Buscas asesoría?
+                <br><br>
+                Conecta directamente con nuestros docentes a través de nuestro directorio interactivo.
+            </p>
+            <a href="profesores.html" class="btn-grande">BUSCAR UN MENTOR AHORA</a>
+        </section>
+
+        <section>
+            <h2 style="border-bottom: 2px solid var(--color-primario); padding-bottom: 10px; margin-bottom: 60px;">Bitácora de Actividades Académicas</h2>
+
+            <article class="noticia">
+                <div class="noticia-header">
+                    <h3>Master Class: Historia y Validación del Conocimiento</h3>
+                    <small style="color: var(--color-primario); font-weight:bold;">ESPECIALIDAD EN GESTIÓN DEL AGUA</small>
+                </div>
+                <div class="noticia-cuerpo">
+                    <p>Como parte fundamental de la Especialidad en Gestión y Manejo del Agua en la Universidad Tecnológica de Culiacán, los estudiantes participaron en una Master Class de alto nivel impartida por el M.C. Jesús Armando Ramos Ontiveros, en el marco del curso de Ética Profesional.</p>
+                    <p>Durante la sesión académica, el alumnado realizó un recorrido exhaustivo por la historia del pensamiento humano, analizando la transición de los conocimientos empíricos a los científicos. Se estudiaron los enfoques filosóficos y teológicos de culturas antiguas (egipcia, babilónica, india, griega y romana) y su evolución durante el Renacimiento y la Revolución Industrial.</p>
+                    <p>Asimismo, se profundizó en los mecanismos de validación del conocimiento contemporáneo, tales como el método científico, la revisión por pares y la ciencia con responsabilidad. Los temas centrales incluyeron la sostenibilidad en el desarrollo científico, el principio de precaución y los impactos sociales de la ciencia, reforzando conceptos de transparencia, reproducibilidad e integridad académica.</p>
+                </div>
+                <div class="galeria grid-1">
+                    <img src="foto1sustentable.jpg" alt="Master Class en el Aula">
+                </div>
+            </article>
+
+            <div class="contenedor-ficha-reveal">
+                <div class="ficha-flip" onclick="girar(this)">
+                    <div class="ficha-inner">
+                        <div class="cara cara-frente">
+                            <div class="icono-ficha">🍔</div>
+                            <h3>Huella Hídrica</h3>
+                            <p>¿Cuántos litros de agua se requieren para producir una hamburguesa?</p>
+                            <span class="texto-click">Clic para descubrir el dato</span>
+                        </div>
+                        <div class="cara cara-atras">
+                            <h3>2,400 Litros</h3>
+                            <p> 2,400 Litros. 
+                                Esta cifra incluye el agua para el cultivo del forraje, la crianza del ganado y el procesamiento. Elegir conscientemente nuestros alimentos impacta el recurso hídrico.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <article class="noticia">
+                <div class="noticia-header">
+                    <h3>Compromiso Institucional: Día Naranja</h3>
+                    <small style="color: var(--color-primario); font-weight:bold;">VINCULACIÓN SOCIAL Y CULTURA DE PAZ</small>
+                </div>
+                <div class="noticia-cuerpo">
+                    <p>La Universidad Tecnológica de Culiacán reafirma su compromiso inquebrantable con la promoción de una vida libre de violencia. Cada día 25 del mes, la institución se une a la conmemoración del Día Naranja, una iniciativa global impulsada por la campaña "ÚNETE" de la Organización de las Naciones Unidas, cuyo objetivo es generar conciencia y fomentar acciones concretas para prevenir y erradicar la violencia contra mujeres y niñas.</p>
+                    <p>El pasado 25 de noviembre, la comunidad universitaria, conformada por alumnos y personal administrativo, participó activamente en la creación de un mural conmemorativo. Esta actividad artística y social reflejó el compromiso y la creatividad de los participantes para visibilizar esta causa, fortaleciendo una cultura institucional de respeto, igualdad y paz.</p>
+                </div>
+                <div class="galeria grid-1">
+                    <img src="foto2sustentable.jpg" alt="Actividad Día Naranja">
+                </div>
+            </article>
+
+            <article class="noticia">
+                <div class="noticia-header">
+                    <h3>Gobernanza Ética del Agua: Visión Integral</h3>
+                    <small style="color: var(--color-primario); font-weight:bold;">FORMACIÓN EN INGENIERÍA AMBIENTAL</small>
+                </div>
+                <div class="noticia-cuerpo">
+                    <p>La gestión del recurso hídrico en México exige una visión que trascienda la infraestructura técnica. Los retos actuales de distribución, saneamiento y conservación nos enfrentan a complejos dilemas de justicia, equidad y acceso universal. En la Especialidad en Gestión y Manejo del Agua de la UTC, esta realidad se aborda desde una perspectiva interdisciplinaria rigurosa.</p>
+                    <p>En la materia de Ética Profesional, los estudiantes analizan modelos de Consecuencialismo (evaluación del impacto social), Análisis Deontológico (derecho humano al agua) y metodologías de Juicio Ético Estructurado. Estas herramientas les permiten tomar decisiones fundamentadas ante conflictos de interés, como la pugna entre el uso agrícola y el consumo urbano, formando así especialistas con alta responsabilidad social.</p>
+                </div>
+                <div class="galeria grid-2">
+                    <img src="foto3sustentable.jpg" alt="Clase de Ética">
+                    <img src="foto4sustentable.jpg" alt="Análisis de Casos">
+                </div>
+            </article>
+
+            <div class="contenedor-ficha-reveal">
+                <div class="ficha-flip" onclick="girar(this)">
+                    <div class="ficha-inner">
+                        <div class="cara cara-frente">
+                            <div class="icono-ficha">♻️</div>
+                            <h3>El Material Infinito</h3>
+                            <p>¿Existe algún material que pueda reciclarse indefinidamente?</p>
+                            <span class="texto-click">Clic para descubrir el dato</span>
+                        </div>
+                        <div class="cara cara-atras">
+                            <h3>El Vidrio</h3>
+                            <p>A diferencia del plástico o el papel, el vidrio no pierde calidad ni pureza en el proceso de reciclaje, pudiendo reutilizarse infinitas veces.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <article class="noticia">
+                <div class="noticia-header">
+                    <h3>Prácticas Profesionales en Zonas de Alta Presión Turística</h3>
+                    <small style="color: var(--color-primario); font-weight:bold;">TRABAJO DE CAMPO EN CANCÚN</small>
+                </div>
+                <div class="noticia-cuerpo">
+                    <p>Como parte fundamental de sus estadías profesionales, los estudiantes de Ingeniería en Tecnología Ambiental realizaron una serie de prácticas especializadas en Cancún, Quintana Roo. El objetivo fue evaluar el impacto ambiental derivado de las actividades turísticas intensivas y el manejo inadecuado de residuos y aguas residuales en la región.</p>
+                    <p>Durante la jornada de campo, los alumnos trabajaron directamente en una laguna costera que enfrenta severos problemas de contaminación debido a descargas de aguas residuales crudas y la presencia de tiraderos clandestinos. Las actividades técnicas incluyeron la recolección de muestras de agua y organismos acuáticos para el análisis de metales pesados. Esta experiencia refuerza la misión de la UTC de formar profesionales capaces de restaurar ecosistemas complejos y promover el desarrollo sostenible.</p>
+                </div>
+                <div class="galeria grid-3">
+                    <img src="foto5sustentable.jpg" alt="Toma de Muestras">
+                    <img src="foto6sustentable.jpg" alt="Trabajo en Campo">
+                    <img src="foto7sustentable.jpg" alt="Grupo de Estudiantes">
+                </div>
+            </article>
+
+        </section>
+
+    </div>
+
+    <footer>
+        <p>Universidad Tecnológica de Culiacán</p>
+        <p>© 2025 Sistema Web de Sustentabilidad • serviciosescolares@utculiacan.edu.mx</p>
+    </footer>
+
+    <script>
+        function girar(elemento) {
+            elemento.classList.toggle('volteada');
+        }
+        window.addEventListener('scroll', revelar);
+
+        function revelar() {
+            var fichas = document.querySelectorAll('.contenedor-ficha-reveal');
+            var altura = window.innerHeight;
+            
+            fichas.forEach(el => {
+                var distancia = el.getBoundingClientRect().top;
+                if (distancia < altura - 100) el.classList.add('visible');
+            });
+
+            var datos = document.querySelectorAll('.dato-deslizante');
+            datos.forEach(el => {
+                var distancia = el.getBoundingClientRect().top;
+                if (distancia < altura - 100) el.classList.add('visible');
+            });
+        }
+
+        function toggleODS(elemento) {
+            const todos = document.querySelectorAll('.ods-card');
+            todos.forEach(card => {
+                if (card !== elemento) {
+                    card.classList.remove('abierto');
+                }
+            });
+            elemento.classList.toggle('abierto');
+        }
+        revelar();
+    </script>
+
+</body>
+</html>
